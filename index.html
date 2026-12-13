@@ -120,10 +120,11 @@
  $('addTextScene').addEventListener('click',addText);
  function data(){return {projectName:$('projectName').value,format:$('format').value,resolution:$('resolution').value,narration:$('narration').value,music:$('music').value,captionStyle:$('captionStyle').value,scenes:scenes.map(({name,type,caption,duration})=>({name,type,caption,duration}))}}
  async function startRender(){
-  const base=$('apiUrl').value.trim().replace(/\\/+$/,'');
+  let base=$('apiUrl').value.trim();
+  while(base.endsWith('/'))base=base.slice(0,-1);
   const token=$('apiToken').value.trim();
   if(!base||!token){setStatus('Önce render API adresini ve güvenlik anahtarını girin.');return}
-  if(!/^https:\\/\\//i.test(base)&&!/^http:\\/\\/localhost(:\\d+)?$/i.test(base)){setStatus('API adresi https:// ile başlamalıdır.');return}
+  if(!base.startsWith('https://')&&!base.startsWith('http://localhost')&&!base.startsWith('http://127.0.0.1')){setStatus('API adresi https:// ile başlamalıdır.');return}
   if(!scenes.length){setStatus('Önce en az bir sahne ekleyin.');return}
   if(scenes.some(s=>!s.file)){setStatus('MP4 için her sahnede bir fotoğraf veya video dosyası bulunmalı. Metin sahnesini dışa aktarmadan önce medya ekleyin.');return}
   const btn=$('renderBtn');btn.disabled=true;btn.textContent='Yükleniyor...';
