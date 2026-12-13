@@ -7,13 +7,13 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import BackgroundTasks, FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
 JOBS_DIR = Path(os.getenv("JOBS_DIR", "/tmp/video-studio-jobs"))
 JOBS_DIR.mkdir(parents=True, exist_ok=True)
-MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(1024 * 1024 * 1024)))
+MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(1024 * 1024 * 1024)))\nAPI_TOKEN = os.getenv("API_TOKEN", "")
 ALLOWED_ORIGINS = [x.strip() for x in os.getenv("ALLOWED_ORIGINS", "*").split(",") if x.strip()]
 
 app = FastAPI(title="Mobil Eğitim Video Stüdyosu API", version="0.1.0")
