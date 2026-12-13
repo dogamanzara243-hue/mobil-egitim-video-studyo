@@ -1,0 +1,1 @@
+# mobil-egitim-video-studyo
