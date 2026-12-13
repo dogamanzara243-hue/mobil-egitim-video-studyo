@@ -13,7 +13,8 @@ from fastapi.responses import FileResponse
 
 JOBS_DIR = Path(os.getenv("JOBS_DIR", "/tmp/video-studio-jobs"))
 JOBS_DIR.mkdir(parents=True, exist_ok=True)
-MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(1024 * 1024 * 1024)))\nAPI_TOKEN = os.getenv("API_TOKEN", "")
+MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(1024 * 1024 * 1024)))
+API_TOKEN = os.getenv("API_TOKEN", "")
 ALLOWED_ORIGINS = [x.strip() for x in os.getenv("ALLOWED_ORIGINS", "*").split(",") if x.strip()]
 
 app = FastAPI(title="Mobil Eğitim Video Stüdyosu API", version="0.1.0")
@@ -140,10 +141,15 @@ def health():
 @app.post("/api/render", status_code=202)
 async def create_render_job(
     background_tasks: BackgroundTasks,
+    authorization: str | None = Header(default=None),
     project_json: str = Form(...),
     media_files: list[UploadFile] = File(...),
     audio_file: UploadFile | None = File(default=None),
 ):
+    if not API_TOKEN:
+        raise HTTPException(503, "Sunucu API_TOKEN ayarı yapılmamış.")
+    if authorization != f"Bearer {API_TOKEN}":
+        raise HTTPException(401, "Yetkisiz istek.")
     if not shutil.which("ffmpeg"):
         raise HTTPException(503, "Sunucuda FFmpeg kurulu değil.")
     try:
@@ -199,7 +205,9 @@ async def create_render_job(
 
 
 @app.get("/api/jobs/{job_id}")
-def get_job(job_id: str):
+def get_job(job_id: str, authorization: str | None = Header(default=None)):
+    if not API_TOKEN or authorization != f"Bearer {API_TOKEN}":
+        raise HTTPException(401, "Yetkisiz istek.")
     with _lock:
         job = _jobs.get(job_id)
         if not job:
@@ -208,7 +216,9 @@ def get_job(job_id: str):
 
 
 @app.get("/api/jobs/{job_id}/download")
-def download_job(job_id: str):
+def download_job(job_id: str, authorization: str | None = Header(default=None)):
+    if not API_TOKEN or authorization != f"Bearer {API_TOKEN}":
+        raise HTTPException(401, "Yetkisiz istek.")
     with _lock:
         job = _jobs.get(job_id)
     if not job or job.get("status") != "completed":
