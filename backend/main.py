@@ -61,7 +61,11 @@ def _render(job_id: str, folder: Path, project: dict[str, Any], media: list[Path
             raise ValueError("Sahne sayısı ile yüklenen medya sayısı eşleşmiyor.")
 
         fmt = project.get("format", "landscape")
-        width, height = (1080, 1920) if fmt == "portrait" else ((1080, 1080) if fmt == "square" else (1920, 1080))
+        resolution = project.get("resolution", "1080p")
+        if resolution == "720p":
+            width, height = (720, 1280) if fmt == "portrait" else ((720, 720) if fmt == "square" else (1280, 720))
+        else:
+            width, height = (1080, 1920) if fmt == "portrait" else ((1080, 1080) if fmt == "square" else (1920, 1080))
         fps = "25"
         clips: list[Path] = []
         subtitles: list[str] = []
