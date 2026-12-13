@@ -65,7 +65,29 @@
     <label for="captionStyle">Altyazı görünümü</label><select id="captionStyle"><option value="white">Beyaz yazı / koyu gölge</option><option value="yellow">Sarı yazı / koyu gölge</option></select>
   </section>
   <section class="panel">
-    <h2>6. Sunucu bağlantısı</h2>
+    <h2>6. Yapay zekâ üretim atölyesi</h2>
+    <p class="hint">Bu bölüm, harici ücretsiz/ücretsiz kotası olan görsel ve video araçlarında kullanabileceğin tutarlı karakter ve sahne komutları hazırlar. Görsel/video üretimi henüz doğrudan bu sayfaya bağlı değildir.</p>
+    <label for="aiSubject">Karakter veya konu</label><input id="aiSubject" type="text" placeholder="Örn. sarı baretli arama kurtarma görevlisi">
+    <label for="aiStyle">Görsel tarzı</label><select id="aiStyle"><option value="cinematic 2D animated educational illustration, clean line art">Sinematik 2D animasyon</option><option value="polished 3D animated educational film, realistic materials">3D animasyon</option><option value="realistic documentary photography, natural lighting">Gerçekçi belgesel</option><option value="technical instructional illustration, clear labeled components">Teknik eğitim illüstrasyonu</option><option value="anime-inspired 2D animation, expressive character design">Anime tarzı 2D</option></select>
+    <label for="aiScene">Sahne / ortam</label><textarea id="aiScene" placeholder="Örn. kontrollü eğitim alanında enkaz arama çalışması, gündüz..."></textarea>
+    <label for="aiAction">Hareket / anlatılacak işlem</label><textarea id="aiAction" placeholder="Örn. karakter çevreyi gözlemler, işaretleme yapar ve ekibine bilgi verir..."></textarea>
+    <div class="row"><button id="makeImagePrompt">Görsel komutu hazırla</button><button id="makeMotionPrompt" class="secondary">Animasyon komutu hazırla</button></div>
+    <label for="aiPromptOutput">Hazırlanan komut</label><textarea id="aiPromptOutput" style="min-height:150px" placeholder="Komut burada oluşacak; kopyalayıp seçtiğin AI aracına yapıştırabilirsin."></textarea>
+    <button id="copyAiPrompt" class="secondary" style="width:100%">Komutu kopyala</button>
+    <p class="hint">Karakter tutarlılığı için aynı karakter tanımını her sahnede koru. Kişisel veya kuruma ait hassas görüntüleri herkese açık AI servislerine yükleme.</p>
+  </section>
+  <section class="panel">
+    <h2>7. Mobil internet tasarrufu</h2>
+    <ul class="hint">
+      <li>İlk denemelerde 720p ve 10–20 saniye seç.</li>
+      <li>Video yerine mümkün olduğunda sıkıştırılmış JPG/WEBP görsel kullan.</li>
+      <li>Yüklemeden önce dosya boyutunu kontrol et; büyük videolar mobil kotanı hızla tüketir.</li>
+      <li>AI video araçlarında önce 4–6 saniyelik tek klip üret, sonucu beğenince devam et.</li>
+    </ul>
+    <p class="hint">Bu sürümde görsel/video üretimi harici araçlarda yapılır; bu atölye komutları hazırlar. Otomatik AI bağlantısı sonraki geliştirme aşamasıdır.</p>
+  </section>
+  <section class="panel">
+    <h2>8. Sunucu bağlantısı</h2>
     <label for="apiUrl">Render API adresi</label><input id="apiUrl" type="text" inputmode="url" placeholder="https://sunucu-adresin">
     <label for="apiToken">Güvenlik anahtarı (API_TOKEN)</label><input id="apiToken" type="password" autocomplete="off" placeholder="Sunucu yöneticisinin verdiği anahtar">
     <p class="hint">Anahtar bu sayfada tutulur; taslağa veya GitHub'a kaydedilmez. Yalnızca kendi güvendiğiniz sunucunun adresini ve anahtarını girin.</p>
@@ -163,6 +185,24 @@
  }
  function save(){try{localStorage.setItem('mobilVideoStudioDraft',JSON.stringify(data()));setStatus('Proje taslağı bu tarayıcıya kaydedildi. Medya dosyaları ve güvenlik anahtarı kaydedilmedi.')}catch(e){setStatus('Kaydetme başarısız: tarayıcı depolama alanı kullanılamıyor.')}}
  function load(){try{const d=JSON.parse(localStorage.getItem('mobilVideoStudioDraft')||'null');if(!d){setStatus('Kayıtlı taslak bulunamadı.');return}$('projectName').value=d.projectName||'';$('format').value=d.format||'landscape';$('resolution').value=d.resolution||'1080p';$('narration').value=d.narration||'';$('music').value=d.music||'none';$('captionStyle').value=d.captionStyle||'white';scenes.splice(0,scenes.length,...(d.scenes||[]).map(s=>({...s,url:null})));activeIndex=0;render();setStatus('Metin ve sahne ayarları yüklendi. Medyaları yeniden seçmeniz gerekir.')}catch(e){setStatus('Taslak okunamadı.')}} 
+ function buildAiPrompt(kind){
+  const subject=$('aiSubject').value.trim()||'ana karakter';
+  const style=$('aiStyle').value;
+  const scene=$('aiScene').value.trim()||'sade, anlaşılır bir eğitim sahnesi';
+  const action=$('aiAction').value.trim()||'karakter doğal ve kontrollü hareket eder';
+  const continuity=' Aynı karakter tasarımını, yüzünü, kıyafetini, renklerini ve oranlarını tüm sahnelerde aynen koru. Görselde yazı, logo veya filigran oluşturma.';
+  const prompt=kind==='motion'
+   ? 'Animate this scene: '+subject+'. Scene: '+scene+'. Action: '+action+'. Style: '+style+'. Preserve the exact identity, face, clothing, colors, proportions and design of the reference character. Smooth natural motion, stable camera unless movement is specified, coherent anatomy, no morphing, no extra limbs, no text, no watermark. 4–6 second shot.' 
+   : 'Create a single clear storyboard frame featuring '+subject+'. Scene: '+scene+'. Action/pose: '+action+'. Visual style: '+style+'.'+continuity+' Vertical 9:16 composition with clear subject separation, readable educational visual, balanced lighting.';
+  $('aiPromptOutput').value=prompt;
+ }
+ $('makeImagePrompt').onclick=()=>buildAiPrompt('image');
+ $('makeMotionPrompt').onclick=()=>buildAiPrompt('motion');
+ $('copyAiPrompt').onclick=async()=>{
+  const box=$('aiPromptOutput');if(!box.value){setStatus('Önce bir komut hazırlayın.');return}
+  try{await navigator.clipboard.writeText(box.value);setStatus('AI komutu kopyalandı.')}
+  catch(e){box.focus();box.select();setStatus('Komut seçildi. Kopyalamak için uzun basıp Kopyala seçeneğine dokunun.')}
+ };
  $('saveBtn').onclick=save;$('saveBottom').onclick=save;$('loadBtn').onclick=load;$('renderBtn').onclick=startRender;
 })();
 </script>
