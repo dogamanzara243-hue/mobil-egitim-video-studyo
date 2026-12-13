@@ -1,0 +1,12 @@
+{
+  "name": "Mobil Eğitim Video Stüdyosu",
+  "short_name": "Video Stüdyo",
+  "description": "Telefondan eğitim videoları hazırlama uygulaması",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "orientation": "any"
+}
