@@ -45,7 +45,7 @@
       <h2>2. Medya ekle</h2>
       <label for="visualFiles">Fotoğraf veya video seç</label><input id="visualFiles" type="file" accept="image/*,video/*" multiple>
       <label for="audioFile">Anlatım / ses dosyası</label><input id="audioFile" type="file" accept="audio/*">
-      <p class="hint">Dosyalar bu sayfada önizleme için kullanılır. Sayfayı kapatmadan önce proje taslağını kaydedin; medya dosyaları henüz buluta yüklenmez.</p>
+      <p class="hint">Seçtiğiniz medya, siz MP4 oluşturmayı başlatmadıkça sunucuya gönderilmez.</p>
     </section>
     <section class="panel">
       <h2>3. Anlatım metni</h2>
@@ -65,11 +65,15 @@
     <label for="captionStyle">Altyazı görünümü</label><select id="captionStyle"><option value="white">Beyaz yazı / koyu gölge</option><option value="yellow">Sarı yazı / koyu gölge</option></select>
   </section>
   <section class="panel">
-    <h2>6. Projeyi kaydet ve dışa aktar</h2>
+    <h2>6. Sunucu bağlantısı</h2>
+    <label for="apiUrl">Render API adresi</label><input id="apiUrl" type="text" inputmode="url" placeholder="https://sunucu-adresin">
+    <label for="apiToken">Güvenlik anahtarı (API_TOKEN)</label><input id="apiToken" type="password" autocomplete="off" placeholder="Sunucu yöneticisinin verdiği anahtar">
+    <p class="hint">Anahtar bu sayfada tutulur; taslağa veya GitHub'a kaydedilmez. Yalnızca kendi güvendiğiniz sunucunun adresini ve anahtarını girin.</p>
+    <h2 style="margin-top:18px">7. Projeyi kaydet ve MP4 oluştur</h2>
     <div class="row"><button id="saveBtn">Taslağı kaydet</button><button class="secondary" id="loadBtn">Taslağı yükle</button></div>
-    <p style="margin-top:12px" class="status" id="status">Hazır. Medya dosyaları yalnızca bu oturumda önizlenir.</p>
-    <p class="hint">MP4 oluşturma, uzun videoların telefonunuzu yormaması için sunucuda yapılacak. Bu ilk arayüz sürümünde MP4 düğmesi henüz etkin değildir.</p>
-    <button class="secondary" disabled style="width:100%;opacity:.55;margin-top:8px">MP4 oluştur (sunucu bağlantısı bekleniyor)</button>
+    <p style="margin-top:12px" class="status" id="status">Hazır. Henüz bir render sunucusuna bağlanmadınız.</p>
+    <button id="renderBtn" style="width:100%;margin-top:8px">MP4 oluştur</button>
+    <p class="hint">Oluşturma sırasında fotoğraf/video ve seçtiğiniz ses dosyası sunucuya yüklenir. Sunucu kurulumu tamamlanmadan bu düğme çalışmaz.</p>
   </section>
 </main>
 <footer><button id="addTextScene" class="secondary">＋ Metin sahnesi ekle</button><button id="saveBottom">Kaydet</button></footer>
@@ -107,17 +111,58 @@
  }
  function move(i,d){const n=i+d;if(n<0||n>=scenes.length)return;[scenes[i],scenes[n]]=[scenes[n],scenes[i]];activeIndex=n;render()}
  function remove(i){scenes.splice(i,1);activeIndex=Math.max(0,Math.min(activeIndex,scenes.length-1));render()}
- function addText(){scenes.push({name:'Metin sahnesi',type:'text/plain',caption:'',duration:5,url:null});activeIndex=scenes.length-1;render()}
+ function addText(){scenes.push({name:'Metin sahnesi',type:'text/plain',caption:'',duration:5,url:null,file:null});activeIndex=scenes.length-1;render()}
  $('visualFiles').addEventListener('change',e=>{
-  for(const f of [...e.target.files]){const url=URL.createObjectURL(f);objectUrls.push(url);scenes.push({name:f.name,type:f.type||'application/octet-stream',caption:'',duration:5,url})}
+  for(const f of [...e.target.files]){const url=URL.createObjectURL(f);objectUrls.push(url);scenes.push({name:f.name,type:f.type||'application/octet-stream',caption:'',duration:5,url,file:f})}
   activeIndex=Math.max(0,scenes.length-1);render();setStatus(e.target.files.length+' dosya sahne listesine eklendi.');e.target.value='';
  });
  $('captionStyle').addEventListener('change',preview);
  $('addTextScene').addEventListener('click',addText);
  function data(){return {projectName:$('projectName').value,format:$('format').value,resolution:$('resolution').value,narration:$('narration').value,music:$('music').value,captionStyle:$('captionStyle').value,scenes:scenes.map(({name,type,caption,duration})=>({name,type,caption,duration}))}}
- function save(){try{localStorage.setItem('mobilVideoStudioDraft',JSON.stringify(data()));setStatus('Proje taslağı bu tarayıcıya kaydedildi. Medya dosyaları taslağa dahil değildir.')}catch(e){setStatus('Kaydetme başarısız: tarayıcı depolama alanı kullanılamıyor.')}}
+ async function startRender(){
+  const base=$('apiUrl').value.trim().replace(/\\/+$/,'');
+  const token=$('apiToken').value.trim();
+  if(!base||!token){setStatus('Önce render API adresini ve güvenlik anahtarını girin.');return}
+  if(!/^https:\\/\\//i.test(base)&&!/^http:\\/\\/localhost(:\\d+)?$/i.test(base)){setStatus('API adresi https:// ile başlamalıdır.');return}
+  if(!scenes.length){setStatus('Önce en az bir sahne ekleyin.');return}
+  if(scenes.some(s=>!s.file)){setStatus('MP4 için her sahnede bir fotoğraf veya video dosyası bulunmalı. Metin sahnesini dışa aktarmadan önce medya ekleyin.');return}
+  const btn=$('renderBtn');btn.disabled=true;btn.textContent='Yükleniyor...';
+  try{
+   const project={projectName:$('projectName').value,format:$('format').value,resolution:$('resolution').value,scenes:scenes.map(s=>({caption:s.caption||'',duration:Number(s.duration)||5}))};
+   const form=new FormData();form.append('project_json',JSON.stringify(project));
+   scenes.forEach(s=>form.append('media_files',s.file,s.file.name));
+   const audio=$('audioFile').files[0];if(audio)form.append('audio_file',audio,audio.name);
+   setStatus('Medya dosyaları güvenli bağlantı üzerinden sunucuya yükleniyor...');
+   const response=await fetch(base+'/api/render',{method:'POST',headers:{Authorization:'Bearer '+token},body:form});
+   const result=await response.json().catch(()=>({detail:'Sunucudan okunabilir yanıt alınamadı.'}));
+   if(!response.ok)throw new Error(result.detail||'Yükleme başarısız ('+response.status+')');
+   setStatus('İş kuyruğa alındı. Video hazırlanıyor...');
+   await pollJob(base,token,result.job_id);
+  }catch(err){setStatus('Hata: '+(err.message||'Bilinmeyen hata'))}
+  finally{btn.disabled=false;btn.textContent='MP4 oluştur'}
+ }
+ async function pollJob(base,token,jobId){
+  for(let attempt=0;attempt<360;attempt++){
+   await new Promise(resolve=>setTimeout(resolve,5000));
+   const response=await fetch(base+'/api/jobs/'+encodeURIComponent(jobId),{headers:{Authorization:'Bearer '+token}});
+   const job=await response.json().catch(()=>({message:'İş durumu okunamadı.'}));
+   if(!response.ok)throw new Error(job.detail||job.message||'İş durumu alınamadı.');
+   setStatus((job.message||'Video hazırlanıyor...')+' · Durum: '+job.status);
+   if(job.status==='failed')throw new Error(job.message||'Video oluşturulamadı.');
+   if(job.status==='completed'){
+    const download=await fetch(base+'/api/jobs/'+encodeURIComponent(jobId)+'/download',{headers:{Authorization:'Bearer '+token}});
+    if(!download.ok)throw new Error('Video indirilemedi.');
+    const blob=await download.blob();const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download='egitim-videosu.mp4';document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    setStatus('Video hazırlandı ve indirme başlatıldı.');return;
+   }
+  }
+  throw new Error('İşlem zaman aşımına uğradı. Daha sonra iş durumunu kontrol edin.');
+ }
+ function save(){try{localStorage.setItem('mobilVideoStudioDraft',JSON.stringify(data()));setStatus('Proje taslağı bu tarayıcıya kaydedildi. Medya dosyaları ve güvenlik anahtarı kaydedilmedi.')}catch(e){setStatus('Kaydetme başarısız: tarayıcı depolama alanı kullanılamıyor.')}}
  function load(){try{const d=JSON.parse(localStorage.getItem('mobilVideoStudioDraft')||'null');if(!d){setStatus('Kayıtlı taslak bulunamadı.');return}$('projectName').value=d.projectName||'';$('format').value=d.format||'landscape';$('resolution').value=d.resolution||'1080p';$('narration').value=d.narration||'';$('music').value=d.music||'none';$('captionStyle').value=d.captionStyle||'white';scenes.splice(0,scenes.length,...(d.scenes||[]).map(s=>({...s,url:null})));activeIndex=0;render();setStatus('Metin ve sahne ayarları yüklendi. Medyaları yeniden seçmeniz gerekir.')}catch(e){setStatus('Taslak okunamadı.')}} 
- $('saveBtn').onclick=save;$('saveBottom').onclick=save;$('loadBtn').onclick=load;
+ $('saveBtn').onclick=save;$('saveBottom').onclick=save;$('loadBtn').onclick=load;$('renderBtn').onclick=startRender;
 })();
 </script>
 </body>
