@@ -2,33 +2,44 @@
 
 Telefondan eğitim videoları hazırlamak için mobil öncelikli web uygulaması.
 
-## Şu anki sürüm
+## Mevcut özellikler
+
 - Mobil uyumlu sahne düzenleme arayüzü
 - Fotoğraf/video seçimi ve tarayıcıda önizleme
 - Sahne başına altyazı ve süre alanları
-- Ses dosyası ve anlatım metni alanı
+- Ses dosyası seçimi ve anlatım metni
 - Sahne sıralama ve silme
-- Proje ayarlarını tarayıcıda taslak olarak kaydetme
-- FastAPI + FFmpeg ile ilk sunucu taraflı MP4 oluşturma prototipi
+- Proje ayarlarını tarayıcıda taslak olarak saklama
+- Arayüzden kimlik doğrulamalı render API'sine medya yükleme
+- Render işlemini takip etme ve MP4 indirme akışı
+- FastAPI + FFmpeg ile 720p/1080p MP4 oluşturma prototipi
+- GitHub Pages otomatik yayın iş akışı
 
-## Önemli durum
-Web arayüzü henüz render API'sine bağlanmadı. Backend de henüz internete açık bir sunucuya dağıtılmadı. Güvenlik, kullanıcı doğrulama, kota, kalıcı iş kuyruğu ve dosya temizliği tamamlanmadan API'yi herkese açık şekilde yayınlamayın.
+## Yayınlama
+
+GitHub deposunda Settings → Pages bölümünde Source olarak GitHub Actions seçin. main dalına yapılan her push sonrasında Pages iş akışı siteyi yayınlar.
+
+## Render sunucusu
+
+Render API'si backend klasöründedir. Kurulum ve gerekli environment secret ayarları için backend/README.md dosyasını okuyun.
+
+**Güvenlik:** Gerçek API_TOKEN değerini GitHub'a veya herkese açık dosyalara koymayın. Sunucuyu herkese açmadan önce kalıcı kuyruk, kullanıcı doğrulama, hız/kota sınırları, dosya saklama ve otomatik temizleme tamamlanmalı. Şu anki backend üretim ortamı için hazır değildir.
+
+## Bilinen sınırlar
+
+- Web arayüzü sunucu bağlantısını destekler; ancak bunun çalışması için ayrı bir render sunucusu kurulup HTTPS üzerinden yayınlanmalıdır.
+- Metin-only sahneler henüz MP4'e dönüştürülmez; her sahnede fotoğraf veya video gerekir.
+- Otomatik Türkçe TTS, geçiş efektleri, pan/zoom ve fon müziği miksajı henüz yoktur.
+- İş durumu bellekte tutulur; sunucu yeniden başlatılırsa devam eden işler ve durum bilgileri kaybolabilir.
+- Medya dosyaları taslak kaydına dahil edilmez.
 
 ## Klasörler
+
 - index.html — mobil web arayüzü
 - manifest.webmanifest — PWA uygulama tanımı
-- backend/main.py — FastAPI render API prototipi
-- backend/Dockerfile — FFmpeg içeren konteyner imajı
+- backend/main.py — FastAPI render API
+- backend/Dockerfile — FFmpeg içeren konteyner
 - backend/requirements.txt — Python bağımlılıkları
-- backend/README.md — API uçları, çalıştırma ve sınırlamalar
-
-## Yol haritası
-1. API güvenliği, kullanıcı erişimi ve yükleme kotaları
-2. Arayüzden medya dosyalarını API'ye gönderme
-3. İşlem durumunu takip etme ve MP4 indirme
-4. Kalıcı depolama, kuyruk ve eski dosyaları temizleme
-5. Ses seviyesi, fon müziği ve sahne geçişleri
-6. Türkçe TTS ve gelişmiş altyazı düzenleme
-
-## Medya ve gizlilik
-Mevcut web sürümü medya dosyalarını sunucuya yüklemez. Taslak kaydı yalnızca metin ve sahne ayarlarını içerir. Render API'si ayrı bir prototiptir.
+- backend/.env.example — örnek ortam değişkenleri
+- backend/README.md — backend kurulum ve sınırları
+- .github/workflows/pages.yml — GitHub Pages yayınlama iş akışı
