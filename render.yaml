@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: mobil-egitim-video-render
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: API_TOKEN
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        value: https://dogamanzara243-hue.github.io
+      - key: MAX_UPLOAD_BYTES
+        value: "536870912"
+      - key: JOBS_DIR
+        value: /tmp/video-studio-jobs
