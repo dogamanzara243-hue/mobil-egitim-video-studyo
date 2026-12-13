@@ -13,24 +13,38 @@ Telefondan eğitim videoları hazırlamak için mobil öncelikli web uygulaması
 - Arayüzden kimlik doğrulamalı render API'sine medya yükleme
 - Render işlemini takip etme ve MP4 indirme akışı
 - FastAPI + FFmpeg ile 720p/1080p MP4 oluşturma prototipi
-- GitHub Pages otomatik yayın iş akışı
+- GitHub Pages otomatik yayınlama iş akışı
+- Render ücretsiz deneme servisi için Blueprint (render.yaml)
 
-## Yayınlama
+## Web uygulamasını yayınlama
 
 GitHub deposunda Settings → Pages bölümünde Source olarak GitHub Actions seçin. main dalına yapılan her push sonrasında Pages iş akışı siteyi yayınlar.
 
-## Render sunucusu
+Uygulama adresi:
+https://dogamanzara243-hue.github.io/mobil-egitim-video-studyo/
 
-Render API'si backend klasöründedir. Kurulum ve gerekli environment secret ayarları için backend/README.md dosyasını okuyun.
+## Ücretsiz render sunucusu
 
-**Güvenlik:** Gerçek API_TOKEN değerini GitHub'a veya herkese açık dosyalara koymayın. Sunucuyu herkese açmadan önce kalıcı kuyruk, kullanıcı doğrulama, hız/kota sınırları, dosya saklama ve otomatik temizleme tamamlanmalı. Şu anki backend üretim ortamı için hazır değildir.
+Render ücretsiz deneme kurulumu için:
+1. https://render.com/ adresinde hesap açın ve GitHub hesabınızı bağlayın.
+2. Render panelinde New → Blueprint seçin.
+3. Bu depoyu seçin: https://github.com/dogamanzara243-hue/mobil-egitim-video-studyo
+4. render.yaml ayarlarını inceleyip Blueprint'i oluşturun.
+5. Servis dağıtımı bitince /health adresinde ffmpeg=true olduğunu doğrulayın.
+6. Render servisinin Environment bölümünden oluşturulan API_TOKEN değerini alın.
+7. Uygulamada Render API adresi alanına servis adresini, güvenlik anahtarı alanına API_TOKEN değerini girin.
 
-## Bilinen sınırlar
+Ayrıntılı talimatlar ve ücretsiz planın sınırlamaları için backend/README.md dosyasına bakın.
 
-- Web arayüzü sunucu bağlantısını destekler; ancak bunun çalışması için ayrı bir render sunucusu kurulup HTTPS üzerinden yayınlanmalıdır.
+## Güvenlik ve bilinen sınırlar
+
+Gerçek API_TOKEN değerini GitHub'a veya herkese açık dosyalara koymayın. Render ücretsiz servisleri 15 dakika trafik almadığında uykuya geçebilir; yerel dosyalar uyku, yeniden başlatma veya yeniden dağıtımda kaybolabilir. Ücretsiz servis uzun 10 dakikalık videolar için güvenilir bir üretim ortamı değildir. Önce 10–20 saniyelik deneme videosu kullanın ve sonucu hemen indirin. Hassas veya gizli materyal yüklemeyin.
+
+Şu anki backend üretim ortamı için hazır değildir:
+- İş durumu bellekte tutulur; sunucu yeniden başlatılırsa işler kaybolabilir.
+- Kalıcı kuyruk, kullanıcı hesapları, kullanıcı başına kota, hız sınırı ve otomatik dosya temizliği henüz yoktur.
 - Metin-only sahneler henüz MP4'e dönüştürülmez; her sahnede fotoğraf veya video gerekir.
 - Otomatik Türkçe TTS, geçiş efektleri, pan/zoom ve fon müziği miksajı henüz yoktur.
-- İş durumu bellekte tutulur; sunucu yeniden başlatılırsa devam eden işler ve durum bilgileri kaybolabilir.
 - Medya dosyaları taslak kaydına dahil edilmez.
 
 ## Klasörler
@@ -42,4 +56,5 @@ Render API'si backend klasöründedir. Kurulum ve gerekli environment secret aya
 - backend/requirements.txt — Python bağımlılıkları
 - backend/.env.example — örnek ortam değişkenleri
 - backend/README.md — backend kurulum ve sınırları
+- render.yaml — Render ücretsiz test servisi tanımı
 - .github/workflows/pages.yml — GitHub Pages yayınlama iş akışı
