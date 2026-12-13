@@ -5,6 +5,9 @@ Telefondan eğitim videoları hazırlamak için mobil öncelikli web uygulaması
 ## Mevcut özellikler
 
 - Mobil uyumlu sahne düzenleme arayüzü
+- Yapay zekâ görsel ve animasyon araçları için karakter tutarlılığı odaklı komut hazırlama atölyesi
+- Görsel/video komutlarını telefonda hazırlama ve kopyalama
+- Yalnızca mobil internet kullananlar için veri tasarrufu önerileri
 - Fotoğraf/video seçimi ve tarayıcıda önizleme
 - Sahne başına altyazı ve süre alanları
 - Ses dosyası seçimi ve anlatım metni
@@ -35,6 +38,10 @@ Render ücretsiz deneme kurulumu için:
 7. Uygulamada Render API adresi alanına servis adresini, güvenlik anahtarı alanına API_TOKEN değerini girin.
 
 Ayrıntılı talimatlar ve ücretsiz planın sınırlamaları için backend/README.md dosyasına bakın.
+
+## AI üretim atölyesi
+
+Arayüzdeki AI üretim atölyesi görsel ve animasyon araçlarına yapıştırılabilecek komutlar hazırlar. Bu özellik henüz bir AI sağlayıcısına otomatik bağlanmaz; görsel/video üretimi seçilen harici araçta yapılır. API anahtarı veya ücretli AI hesabı gerektirmez.
 
 ## Güvenlik ve bilinen sınırlar
 
