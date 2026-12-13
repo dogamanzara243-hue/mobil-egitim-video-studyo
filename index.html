@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Mobil eğitim videoları hazırlama stüdyosu">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>Mobil Eğitim Video Stüdyosu</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--muted:#9aabc2;--line:#29384e;--accent:#65d6ad;--blue:#7eb5ff}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f3f6fb;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+    header{padding:22px 16px 16px;background:#101a2b;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+    h1{font-size:21px;margin:0 0 5px}header p{margin:0;color:var(--muted);font-size:13px}
+    main{max-width:760px;margin:auto;padding:14px 14px 90px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:13px}
+    h2{font-size:16px;margin:0 0 12px}.hint{color:var(--muted);font-size:12px;line-height:1.5}
+    label{display:block;font-size:13px;color:#c4d0e1;margin:10px 0 6px}
+    input,textarea,select,button{font:inherit}input[type=text],input[type=number],textarea,select{width:100%;background:#0c1626;border:1px solid var(--line);border-radius:10px;padding:11px;color:#fff}
+    textarea{min-height:84px;resize:vertical}input[type=file]{width:100%;font-size:13px;color:var(--muted)}
+    button{border:0;border-radius:11px;padding:11px 14px;background:var(--accent);color:#07150f;font-weight:700;cursor:pointer}
+    button.secondary{background:#26364d;color:#e7effb}button.danger{background:#482b36;color:#ffdce4}
+    .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.scene{border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:9px;background:#0e1929}
+    .scene-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.scene-head strong{font-size:14px}
+    .preview{background:#05090f;border:1px solid var(--line);border-radius:12px;min-height:210px;display:grid;place-items:center;overflow:hidden;position:relative}
+    .preview img,.preview video{max-width:100%;max-height:340px;object-fit:contain}.preview .empty{color:var(--muted);padding:25px;text-align:center}
+    .caption-preview{position:absolute;bottom:12px;left:8px;right:8px;text-align:center;font-weight:800;text-shadow:0 2px 5px #000;font-size:20px}
+    .status{padding:10px 12px;border-radius:10px;background:#142a2a;color:#baf2dc;font-size:13px;line-height:1.45}
+    footer{position:fixed;bottom:0;left:0;right:0;background:#101a2bf2;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}
+    footer button{max-width:360px;width:100%}.tag{display:inline-block;background:#21354a;color:#b9d6f7;border-radius:20px;padding:4px 9px;font-size:11px}
+    @media(min-width:680px){main{padding-top:22px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:13px}.cols .panel{margin:0 0 13px}}
+  </style>
+</head>
+<body>
+<header><h1>🎬 Mobil Eğitim Video Stüdyosu</h1><p>Fotoğraf, video ve seslerini bir eğitim anlatımına dönüştür.</p></header>
+<main>
+  <section class="panel">
+    <h2>1. Proje bilgileri</h2>
+    <label for="projectName">Video / eğitim başlığı</label><input id="projectName" type="text" placeholder="Örn. Doğal Gaz Tesisatı Eğitimi">
+    <div class="row"><div><label for="format">Video biçimi</label><select id="format"><option value="landscape">Yatay · 16:9</option><option value="portrait">Dikey · 9:16</option><option value="square">Kare · 1:1</option></select></div>
+    <div><label for="resolution">Çözünürlük hedefi</label><select id="resolution"><option>720p</option><option selected>1080p</option></select></div></div>
+    <p class="hint">Bu seçimler proje taslağına kaydedilir. Gerçek MP4 çıktısı, sunucu taraflı dışa aktarma modülü eklendiğinde etkinleşecektir.</p>
+  </section>
+  <div class="cols">
+    <section class="panel">
+      <h2>2. Medya ekle</h2>
+      <label for="visualFiles">Fotoğraf veya video seç</label><input id="visualFiles" type="file" accept="image/*,video/*" multiple>
+      <label for="audioFile">Anlatım / ses dosyası</label><input id="audioFile" type="file" accept="audio/*">
+      <p class="hint">Dosyalar bu sayfada önizleme için kullanılır. Sayfayı kapatmadan önce proje taslağını kaydedin; medya dosyaları henüz buluta yüklenmez.</p>
+    </section>
+    <section class="panel">
+      <h2>3. Anlatım metni</h2>
+      <label for="narration">Seslendirme metni</label><textarea id="narration" placeholder="Eğitimde anlatılacak metni buraya yazın..."></textarea>
+      <label for="music">Arka plan müziği (sonraki aşama)</label><select id="music"><option value="none">Müzik ekleme</option><option value="soft">Hafif fon müziği</option></select>
+      <p class="hint">İlk sürümde kendi ses kaydınızı kullanabilirsiniz. Otomatik Türkçe seslendirme daha sonra eklenecek.</p>
+    </section>
+  </div>
+  <section class="panel">
+    <h2>4. Sahne listesi <span class="tag" id="sceneCount">0 sahne</span></h2>
+    <p class="hint">Eklediğiniz görseller sahnelere dönüşür. Sıralamayı yukarı/aşağı düğmeleriyle değiştirin.</p>
+    <div id="sceneList"><p class="hint">Henüz sahne yok. Yukarıdan fotoğraf veya video ekleyin.</p></div>
+  </section>
+  <section class="panel">
+    <h2>5. Önizleme</h2>
+    <div class="preview" id="preview"><div class="empty">Görsel seçtiğinizde burada önizleme görünecek.</div></div>
+    <label for="captionStyle">Altyazı görünümü</label><select id="captionStyle"><option value="white">Beyaz yazı / koyu gölge</option><option value="yellow">Sarı yazı / koyu gölge</option></select>
+  </section>
+  <section class="panel">
+    <h2>6. Projeyi kaydet ve dışa aktar</h2>
+    <div class="row"><button id="saveBtn">Taslağı kaydet</button><button class="secondary" id="loadBtn">Taslağı yükle</button></div>
+    <p style="margin-top:12px" class="status" id="status">Hazır. Medya dosyaları yalnızca bu oturumda önizlenir.</p>
+    <p class="hint">MP4 oluşturma, uzun videoların telefonunuzu yormaması için sunucuda yapılacak. Bu ilk arayüz sürümünde MP4 düğmesi henüz etkin değildir.</p>
+    <button class="secondary" disabled style="width:100%;opacity:.55;margin-top:8px">MP4 oluştur (sunucu bağlantısı bekleniyor)</button>
+  </section>
+</main>
+<footer><button id="addTextScene" class="secondary">＋ Metin sahnesi ekle</button><button id="saveBottom">Kaydet</button></footer>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id), scenes=[], objectUrls=[];
+ const safe=(s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function setStatus(msg){$('status').textContent=msg}
+ function render(){
+  $('sceneCount').textContent=scenes.length+' sahne';
+  const list=$('sceneList');list.replaceChildren();
+  if(!scenes.length){const p=document.createElement('p');p.className='hint';p.textContent='Henüz sahne yok. Yukarıdan fotoğraf veya video ekleyin.';list.append(p);$('preview').innerHTML='<div class="empty">Görsel seçtiğinizde burada önizleme görünecek.</div>';return}
+  scenes.forEach((s,i)=>{
+   const card=document.createElement('div');card.className='scene';
+   const head=document.createElement('div');head.className='scene-head';
+   const title=document.createElement('strong');title.textContent=(i+1)+'. '+(s.name||'Metin sahnesi');
+   const controls=document.createElement('div');controls.className='row';
+   [['↑',()=>move(i,-1)],['↓',()=>move(i,1)],['Sil',()=>remove(i)]].forEach(([t,fn])=>{const b=document.createElement('button');b.className='secondary';b.textContent=t;b.style.flex='0 0 auto';b.onclick=fn;controls.append(b)});
+   head.append(title,controls);card.append(head);
+   const cap=document.createElement('label');cap.textContent='Sahne altyazısı';
+   const input=document.createElement('input');input.type='text';input.value=s.caption||'';input.placeholder='Bu sahnede ne anlatılıyor?';input.addEventListener('input',()=>{s.caption=input.value;if(i===activeIndex)preview()});
+   const dur=document.createElement('label');dur.textContent='Süre (saniye)';
+   const secs=document.createElement('input');secs.type='number';secs.min='1';secs.max='600';secs.value=s.duration||5;secs.addEventListener('change',()=>s.duration=Math.max(1,Math.min(600,Number(secs.value)||5)));
+   card.append(cap,input,dur,secs);card.addEventListener('click',()=>{activeIndex=i;preview()});list.append(card);
+  });
+  preview();
+ }
+ let activeIndex=0;
+ function preview(){
+  const box=$('preview');box.replaceChildren();const s=scenes[activeIndex];if(!s)return;
+  if(s.url&&s.type.startsWith('image/')){const img=document.createElement('img');img.src=s.url;img.alt=s.name;box.append(img)}
+  else if(s.url&&s.type.startsWith('video/')){const v=document.createElement('video');v.src=s.url;v.controls=true;v.playsInline=true;box.append(v)}
+  else {const p=document.createElement('div');p.className='empty';p.textContent=s.caption||'Metin sahnesi';box.append(p)}
+  const caption=document.createElement('div');caption.className='caption-preview';caption.textContent=s.caption||'';if($('captionStyle').value==='yellow')caption.style.color='#ffe36d';box.append(caption);
+ }
+ function move(i,d){const n=i+d;if(n<0||n>=scenes.length)return;[scenes[i],scenes[n]]=[scenes[n],scenes[i]];activeIndex=n;render()}
+ function remove(i){scenes.splice(i,1);activeIndex=Math.max(0,Math.min(activeIndex,scenes.length-1));render()}
+ function addText(){scenes.push({name:'Metin sahnesi',type:'text/plain',caption:'',duration:5,url:null});activeIndex=scenes.length-1;render()}
+ $('visualFiles').addEventListener('change',e=>{
+  for(const f of [...e.target.files]){const url=URL.createObjectURL(f);objectUrls.push(url);scenes.push({name:f.name,type:f.type||'application/octet-stream',caption:'',duration:5,url})}
+  activeIndex=Math.max(0,scenes.length-1);render();setStatus(e.target.files.length+' dosya sahne listesine eklendi.');e.target.value='';
+ });
+ $('captionStyle').addEventListener('change',preview);
+ $('addTextScene').addEventListener('click',addText);
+ function data(){return {projectName:$('projectName').value,format:$('format').value,resolution:$('resolution').value,narration:$('narration').value,music:$('music').value,captionStyle:$('captionStyle').value,scenes:scenes.map(({name,type,caption,duration})=>({name,type,caption,duration}))}}
+ function save(){try{localStorage.setItem('mobilVideoStudioDraft',JSON.stringify(data()));setStatus('Proje taslağı bu tarayıcıya kaydedildi. Medya dosyaları taslağa dahil değildir.')}catch(e){setStatus('Kaydetme başarısız: tarayıcı depolama alanı kullanılamıyor.')}}
+ function load(){try{const d=JSON.parse(localStorage.getItem('mobilVideoStudioDraft')||'null');if(!d){setStatus('Kayıtlı taslak bulunamadı.');return}$('projectName').value=d.projectName||'';$('format').value=d.format||'landscape';$('resolution').value=d.resolution||'1080p';$('narration').value=d.narration||'';$('music').value=d.music||'none';$('captionStyle').value=d.captionStyle||'white';scenes.splice(0,scenes.length,...(d.scenes||[]).map(s=>({...s,url:null})));activeIndex=0;render();setStatus('Metin ve sahne ayarları yüklendi. Medyaları yeniden seçmeniz gerekir.')}catch(e){setStatus('Taslak okunamadı.')}} 
+ $('saveBtn').onclick=save;$('saveBottom').onclick=save;$('loadBtn').onclick=load;
+})();
+</script>
+</body>
+</html>
